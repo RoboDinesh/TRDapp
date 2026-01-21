@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="md_theme_primary">#FF6B6B</color>
+    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <color name="md_theme_secondary">#4ECDC4</color>
+    <color name="md_theme_onSecondary">#FFFFFF</color>
+    <color name="md_theme_background">#FFFFFF</color>
+    <color name="md_theme_onBackground">#1B1B1B</color>
+    <color name="md_theme_surface">#FFFFFF</color>
+    <color name="md_theme_onSurface">#1B1B1B</color>
+</resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light Theme Colors -->
+    <color name="primary_light">#FF6B6B</color>
+    <color name="primary_variant_light">#FF5252</color>
+    <color name="secondary_light">#4ECDC4</color>
+    <color name="background_light">#FFFFFF</color>
+    <color name="surface_light">#F5F5F5</color>
+    <color name="on_primary_light">#FFFFFF</color>
+    <color name="on_secondary_light">#FFFFFF</color>
+    <color name="on_background_light">#212121</color>
+    <color name="on_surface_light">#212121</color>
+    
+    <!-- Dark Theme Colors -->
+    <color name="primary_dark">#FF6B6B</color>
+    <color name="primary_variant_dark">#FF5252</color>
+    <color name="secondary_dark">#4ECDC4</color>
+    <color name="background_dark">#121212</color>
+    <color name="surface_dark">#1E1E1E</color>
+    <color name="on_primary_dark">#FFFFFF</color>
+    <color name="on_secondary_dark">#FFFFFF</color>
+    <color name="on_background_dark">#FFFFFF</color>
+    <color name="on_surface_dark">#FFFFFF</color>
+    
+    <!-- Gradient Colors -->
+    <color name="gradient_start">#FF6B6B</color>
+    <color name="gradient_mid">#FF8E53</color>
+    <color name="gradient_end">#FF6B9B</color>
+    
+    <!-- Category Colors -->
+    <color name="category_fun">#4ECDC4</color>
+    <color name="category_funny">#FFD93D</color>
+    <color name="category_spicy">#FF6B6B</color>
+    <color name="category_friends">#6BCF7F</color>
+    <color name="category_couples">#A78BFA</color>
+</resources>
+

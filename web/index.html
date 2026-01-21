@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎲 Spin & Dare - Truth or Dare Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg1: #FF6B6B;
+            --bg2: #FF8E53;
+            --bg3: #FF6B9B;
+            --card: rgba(255, 255, 255, 0.88);
+            --cardSolid: #FFFFFF;
+            --text: #1b1b1b;
+            --muted: rgba(27, 27, 27, 0.65);
+            --shadow: 0 18px 60px rgba(0,0,0,0.22);
+            --shadowSoft: 0 10px 30px rgba(0,0,0,0.14);
+            --ring: rgba(255, 107, 107, 0.25);
+        }
+
+        body.dark {
+            --card: rgba(18, 18, 24, 0.78);
+            --cardSolid: #121218;
+            --text: rgba(255,255,255,0.94);
+            --muted: rgba(255,255,255,0.65);
+            --shadow: 0 18px 60px rgba(0,0,0,0.55);
+            --shadowSoft: 0 10px 30px rgba(0,0,0,0.38);
+            --ring: rgba(78, 205, 196, 0.28);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: radial-gradient(1200px 600px at 10% 10%, rgba(255,255,255,0.35), rgba(255,255,255,0) 50%),
+                        radial-gradient(900px 500px at 90% 20%, rgba(255,255,255,0.25), rgba(255,255,255,0) 55%),
+                        linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--card);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,0.28);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .header-actions {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .chip-btn {
+            border: 1px solid rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.16);
+            color: white;
+            padding: 8px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .chip-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255,255,255,0.22);
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.55);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--shadowSoft);
+            border: 1px solid rgba(255,255,255,0.22);
+        }
+
+        .stat-card .emoji {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .value {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .player-section {
+            background: linear-gradient(135deg, rgba(227,242,253,0.75), rgba(255,255,255,0.55));
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--shadowSoft);
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        .player-section.hidden {
+            display: none;
+        }
+
+        .player-emoji {
+            font-size: 64px;
+            margin-bottom: 10px;
+        }
+
+        .player-name {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .question-section {
+            background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .question-section.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .player-section.selecting {
+            animation: pulse 0.3s ease-in-out infinite;
+        }
+
+        .player-section.selecting .player-emoji {
+            animation: spin 0.5s linear infinite;
+        }
+
+        .question-type {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .question-text {
+            font-size: 24px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .button {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(0,0,0,0.22);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button-primary {
+            background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            color: white;
+        }
+
+        .button-truth {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%);
+            color: white;
+        }
+
+        .button-dare {
+            background: linear-gradient(135deg, #FF8E53 0%, #FF6B9B 100%);
+            color: white;
+        }
+
+        .button-secondary {
+            background: rgba(255,255,255,0.55);
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.22);
+        }
+
+        .players-list {
+            margin-top: 20px;
+        }
+
+        .player-item {
+            background: rgba(255,255,255,0.55);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadowSoft);
+            border: 1px solid rgba(255,255,255,0.22);
+        }
+
+        .player-item .name {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .player-item .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #FF6B6B;
+        }
+
+        .category-selector {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .category-chip {
+            padding: 10px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .category-chip:hover {
+            border-color: #FF6B6B;
+        }
+
+        .category-chip.selected {
+            background: #FF6B6B;
+            color: white;
+            border-color: #FF6B6B;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--cardSolid);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .error-message {
+            background: #FFEBEE;
+            color: #C62828;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            box-shadow: var(--shadowSoft);
+        }
+
+        .onboarding {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .onboarding h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .onboarding p {
+            font-size: 18px;
+            color: rgba(255,255,255,0.92);
+            margin-bottom: 30px;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            background: rgba(18,18,24,0.86);
+            color: rgba(255,255,255,0.95);
+            padding: 12px 14px;
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            display: none;
+            z-index: 2000;
+            max-width: 90vw;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.18);
+            backdrop-filter: blur(12px);
+        }
+
+        .toast.show {
+            display: block;
+            animation: slideIn 0.2s ease-out;
+        }
+
+        .confetti {
+            position: fixed;
+            top: -10px;
+            width: 10px;
+            height: 14px;
+            border-radius: 2px;
+            opacity: 0.9;
+            z-index: 1500;
+            pointer-events: none;
+            animation: confettiFall 900ms ease-in forwards;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0.95;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .player-section.selecting {
+            animation: pulse 0.3s ease-in-out infinite;
+        }
+
+        .player-section.selecting .player-emoji {
+            animation: spin 0.5s linear infinite;
+        }
+
+        @media (max-width: 600px) {
+            .stats {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+
+            .stat-card {
+                padding: 10px;
+            }
+
+            .category-selector {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Onboarding Screen -->
+    <div id="onboarding" class="container">
+        <div class="onboarding">
+            <h1>🎲</h1>
+            <h1>Spin & Dare</h1>
+            <p>The ultimate Truth or Dare game for parties and friends! 🔥</p>
+            <button class="button button-primary" onclick="startGame()">
+                Get Started
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Game Screen -->
+    <div id="gameScreen" class="container" style="display: none;">
+        <div class="header">
+            🎲 Spin & Dare
+            <div class="header-actions">
+                <button class="chip-btn" onclick="toggleDarkMode()" title="Dark Mode">🌙</button>
+                <button class="chip-btn" onclick="resetGame()" title="Reset">🧹</button>
+                <button class="chip-btn" onclick="showPlayerModal()" title="Players">👥</button>
+            </div>
+        </div>
+        <div class="content">
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="emoji">🎮</div>
+                    <div class="value" id="gamesPlayed">0</div>
+                    <div class="label">Games</div>
+                </div>
+                <div class="stat-card">
+                    <div class="emoji">🔥</div>
+                    <div class="value" id="streak">0</div>
+                    <div class="label">Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="emoji">👥</div>
+                    <div class="value" id="playerCount">0</div>
+                    <div class="label">Players</div>
+                </div>
+            </div>
+
+            <!-- Player Selection -->
+            <div id="playerSection" class="player-section">
+                <div class="player-emoji">👤</div>
+                <div class="player-name" id="selectedPlayerName">Tap to select player</div>
+            </div>
+
+            <!-- Question Display -->
+            <div id="questionSection" class="question-section">
+                <div class="question-type" id="questionType"></div>
+                <div class="question-text" id="questionText"></div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="button button-secondary" onclick="closeQuestion()" style="flex: 1;">
+                        Close
+                    </button>
+                    <button class="button button-primary" onclick="shareQuestion()" style="flex: 1;">
+                        📤 Share
+                    </button>
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+            <!-- Category Selector -->
+            <div id="categorySelector" class="category-selector" style="display: none;">
+                <div class="category-chip" onclick="selectCategory('FUN')">🎉 Fun</div>
+                <div class="category-chip" onclick="selectCategory('FUNNY')">😂 Funny</div>
+                <div class="category-chip" onclick="selectCategory('SPICY')">🔥 Spicy</div>
+                <div class="category-chip" onclick="selectCategory('FRIENDS')">👥 Friends</div>
+                <div class="category-chip" onclick="selectCategory('COUPLES')">💑 Couples</div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div id="actionButtons">
+                <button class="button button-primary" onclick="selectRandomPlayer()" id="selectPlayerBtn">
+                    🎯 Select Random Player
+                </button>
+                <div id="truthDareButtons" style="display: none;">
+                    <button class="button button-truth" onclick="showCategorySelector('TRUTH')">
+                        💭 Truth
+                    </button>
+                    <button class="button button-dare" onclick="showCategorySelector('DARE')">
+                        🔥 Dare
+                    </button>
+                    <button class="button button-secondary" onclick="selectRandomPlayer()" style="margin-top: 8px;">
+                        🔄 Spin Again
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Player Management Modal -->
+    <div id="playerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Add Players</span>
+                <button class="close-btn" onclick="closePlayerModal()">×</button>
+            </div>
+            <div class="input-group">
+                <input type="text" id="playerNameInput" placeholder="Enter player name" onkeypress="if(event.key==='Enter') addPlayer()">
+            </div>
+            <button class="button button-primary" onclick="addPlayer()">Add Player</button>
+            <div class="players-list" id="playersList"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <div id="toast" class="toast"></div>
+</body>
+</html>
+
